@@ -32,7 +32,7 @@
 
 #### 录制前的准备工作
 
-- 首先你得有一个 **AVCaptureSession** 对象，作为 输入、输出的 **中间件**。
+- 第(1/5)步，你得有一个 **AVCaptureSession**[?](#AVCaptureSession) 对象，作为 输入、输出的 **中间件**。
 
 ```objc
 @property (nonatomic, strong) AVCaptureSession *captureSession;/**< 捕捉会话 */
@@ -45,7 +45,7 @@ self.captureSession = ({
 });	
 ```
 
-- 其次你得有将 **摄像头** 和 **话筒** 两个**AVCaptureDevice**添加到 **AVCaptureSession** 的 **AVCaptureDeviceInput** 中。
+- 第(2/5)步,你得有将 **摄像头** 和 **话筒** 两个**AVCaptureDevice**[?](#AVCaptureDevice)添加到 **AVCaptureSession** 的 **AVCaptureDeviceInput** [?](#AVCaptureDeviceInput)中。
 
 ```objc
 /// 初始化 捕捉输入
@@ -85,7 +85,7 @@ self.captureSession = ({
 }
 ```
 
-- 再然后你需要有一个视频输出 **AVCaptureMovieFileOutput** 用于从**AVCaptureDevice**获得的数据输出到文件中。
+- 第(3/5)步，你需要有一个视频输出 **AVCaptureMovieFileOutput** [?](#AVCaptureOutput)用于从**AVCaptureDevice**获得的数据输出到文件中。
 
 ```objc
     //初始化设备输出对象，用于获得输出数据
@@ -103,7 +103,8 @@ self.captureSession = ({
 		output;
 	});
 ```
-- 最重要的，你得有一个 **AVCaptureVideoPreviewLayer** 的视图，用于预览 **AVCaptureDevice** 拿到的界面。
+
+- 第(4/5)步，你得有一个 **AVCaptureVideoPreviewLayer** [?](#AVCaptureVideoPreviewLayer)的视图，用于预览 **AVCaptureDevice** 拿到的界面。
 
 ```objc
 @property (nonatomic, strong) AVCaptureVideoPreviewLayer *captureVideoPreviewLayer; /**< 相机拍摄预览图层 */
@@ -118,7 +119,7 @@ self.captureSession = ({
 		
 	});
 ```
-- ok,现在你调用 ` [self.captureSession startRunning]; ` 真机运行就可以看到一个录制画面了。
+- 第(5/5)步,现在你调用 ` [self.captureSession startRunning]; ` 真机运行就可以看到一个录制画面了。
 
 #### 录制视频
 用 AVCaptureMovieFileOutput 录制视频很简单。代码如下。
@@ -190,17 +191,22 @@ self.captureSession = ({
 <a name="AVFoundation"/> 
 <a name="AVFoundation1"/> 
 ### 关于AVFoundation 捕捉
+
+<a name="AVCaptureSession"/> 
  - AVCaptureSession 捕捉会话
     - AVCaptureSession 从捕捉设备(物理)得到数据流,比如摄像头、麦克风，输出到一个或多个目的地。
     - AVCaptureSession 可以动态配置输入输出的线路，在会话进行中按需重新配置捕捉环境。
     - AVCaptureSession 可以额外配置一个会话预设值(session preset),用来控制捕捉数据的格式和质量。会话预设值默认为AVCaptureSessionPresetHigh。
 
+<a name="AVCaptureDevice"/> 
 - AVCaptureDevice 捕捉设备
     - AVCaptureDevice 针对物理硬件设备定义了大量的控制方法，比如控制摄像头的对焦、曝光、白平衡和闪光灯。
 
+<a name="AVCaptureDeviceInput"/> 
 - AVCaptureDeviceInput 捕捉设备的输入
     - 在使用捕捉设备进行处理之前，需要将它添加到捕捉会话的输入。不过一个设备不能直接添加到AVCaptureSession 中，需要利用 AVCaptureDeviceInput 的一个实例封装起来添加。
 
+<a name="AVCaptureOutput"/> 
 - AVCaptureOutput 捕捉设备的输出
     - 如上文所提，AVCaptureSession 会从AVCaptureDevice拿数据流，并输出到一个或者多个目的地，这个目的地就是 AVCaptureOutput。
     - 首先 AVCaptureOutput 是一个基类，AVFoundation 为我们提供了 四个 扩展类。
@@ -211,17 +217,17 @@ self.captureSession = ({
     - AVCaptureVideoDataOutput 和 AVCaptureAudioDataOutput 可以更好的音频视频实时处理
 
     > 对于以上四者的关系，类似于 AVCaptureSession 是过滤器，AVCaptureDevice 是“原始”材料，AVCaptureDeviceInput 是 AVCaptureDevice 的收集器，AVCaptureOutput 就是产物了。
-    
+
+<a name="AVCaptureConnection"/> 
 - AVCaptureConnection 捕捉连接
     -  那么问题来了，上面四者之间的“导管”是什么呢？那就是 AVCaptureConnection。利用AVCaptureConnection 可以很好的将这几个独立的功能件很好的连接起来。
-
+<a name="AVCaptureVideoPreviewLayer"/> 
 - AVCaptureVideoPreviewLayer 捕捉预览
     - 以上所有的数据处理，都是在代码中执行的，用户无法看到AVCaptureSession到底在做什么事情。所以AVFoundation 为我们提供了一个叫做 AVCaptureVideoPreviewLayer 的东西，提供实时预览。
     - AVCaptureVideoPreviewLayer 是 CoreAnimation 的 CALayer 的子类。
     - 关于预览层的填充模式有 AVLayerVideoGravityResizeAspect、AVLayerVideoGravityResizeAspectFill、AVLayerVideoGravityResize三种
 
 <a name="SandBox"/> 
-
 ### 如何查看真机沙盒里面的文件 
 - Xcode -> Window -> Devices
 ![](http://7xlv6p.com1.z0.glb.clouddn.com/2016-08-29-14724755899118.jpg)
