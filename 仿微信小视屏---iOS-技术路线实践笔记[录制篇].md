@@ -19,7 +19,7 @@
     - **AVFoundation**:是一个可以用来使用和创建基于时间的视听媒体的框架，它提供了一个能使用基于时间的视听数据的接口。
     - **ffmpeg**:一套可以用来记录、转换数字音频、视频，并能将其转化为流的开源计算机程序。
 
->  看上去很懵逼是不是，其实我也是懵逼的。更甚至于AVFoundation 和 ffmpeg 两者关系我最开始都摸不透。如果你和我一样懵逼可以看一下。我写的[AVFoundation](#AVFoundation)和视频捕捉相关的总结。ffmpeg 则 需要去看[雷神](http://blog.csdn.net/leixiaohua1020/article/details/47071547)的博客了。
+>  看上去很懵逼是不是，其实我也是懵逼的。更甚至于AVFoundation 和 ffmpeg 两者关系我最开始都摸不透。如果你和我一样懵逼可以看一下。我写的[AVFoundation](#AVFoundation)和视频捕捉相关的总结。ffmpeg 则 需要去看[雷神](http://blog.csdn.net/leixiaohua1020/article/details/47071547)的博客了,很详细,也很入门。
 
 - 对于以上三种，首先**UIImagePickerController**肯定不在考虑范围之内了，可定制化太低。
 - 对于利用相机录取视频只能用 **AVFoundation** 的  **AVCaptureSession** 来捕捉。
@@ -28,7 +28,7 @@
 
 ### 废话不多说，上代码。
 
-> 对于 AVFoundation 捕捉只是还不是很清楚的可以点击[这里](#AVFoundation)查看。
+> 对于 AVFoundation 捕捉只是还不是很清楚的可以点击[这里](#AVFoundation1)查看。
 
 #### 录制前的准备工作
 
@@ -188,6 +188,7 @@ self.captureSession = ({
 ##番外篇
 
 <a name="AVFoundation"/> 
+<a name="AVFoundation1"/> 
 ### 关于AVFoundation 捕捉
  - AVCaptureSession 捕捉会话
     - AVCaptureSession 从捕捉设备(物理)得到数据流,比如摄像头、麦克风，输出到一个或多个目的地。
