@@ -33,6 +33,7 @@
 ## 废话不多说，上代码。
 
 > 对于 AVFoundation 捕捉只是还不是很清楚的可以点击[这里](#AVFoundation1)查看。
+> - [Demo1](https://github.com/Damonvvong/iOS---Note/tree/master/VideoRecoderDemo) 下载链接
 
 ### 录制前的准备工作
 
@@ -41,6 +42,7 @@
 ```objc
 @property (nonatomic, strong) AVCaptureSession *captureSession;/**< 捕捉会话 */
 self.captureSession = ({
+    // 分辨率设置
   AVCaptureSession *session = [[AVCaptureSession alloc] init];
     if ([session canSetSessionPreset:AVCaptureSessionPresetHigh]) {
         [session setSessionPreset:AVCaptureSessionPresetHigh];
@@ -180,19 +182,75 @@ self.captureSession = ({
 }
 ``` 
 
-### ok！利用 AVFoundation 模仿小视屏功能就这么实现了~
+### ok！利用 AVFoundation 模仿小视屏功能就这么实现了~ 总结一下，如图
+
+![](media/14724655429610/14725376292979.jpg)
+
 
 ### 哈哈哈,那是不可能的
 
 - 虽然说，我们已经利用摄像头，能录制视频，且压缩到1M 以下，但是还是存在以下问题：
-  - 我们选择的尺寸不符合小视屏的尺寸。微信视频的尺寸比例大概是4:3。
+  - 我们选择的尺寸不符合小视屏的尺寸。微信视频的尺寸比例大概是4:3。[可选预设](#SessionPreset)
   - 据[iOS微信小视频优化心得](http://mp.weixin.qq.com/s?__biz=MzAwNDY1ODY2OQ==&mid=207686973&idx=1&sn=1883a6c9fa0462dd5596b8890b6fccf6&3rd=MzA3MDU4NTYzMw==&scene=6#rd)说这样很耗时。所有对视频的处理都需要在录制完成之后来做。
 - 总之还有更好的办法。
 
 ---
 
+## 优化方案
+
+- 就前一种方案存在的不足主要有几个方面:
+    - 1.可选的分辨率很少，而且如果设置低分辨率的话拍摄过程中也会比较模糊。
+    - 2.对于封边率问题虽然可以在 压缩过程中利用 AVMutableComposition 来实现，但是存在一个问题是只有视频录制完成以后才能处理。大概需要的步骤是 录制 -> 滤镜 -> 码率压缩。而加滤镜的过程中，还是需要取出视频再按帧处理，再存入视频。
+- 完全可以设计采用一种，**AVCapture** 拿到 一帧，交给 **fiter** 处理，再利用 **writer** 根据 **setting** 写入文件。这也是[iOS微信小视频优化心得](http://mp.weixin.qq.com/s?__biz=MzAwNDY1ODY2OQ==&mid=207686973&idx=1&sn=1883a6c9fa0462dd5596b8890b6fccf6&3rd=MzA3MDU4NTYzMw==&scene=6#rd)所提供的思路。
+    - 关于根据帧来操作我们可以利用**AVCaptureVideoDataOutput** 和 **AVCaptureAudioDataOutput**  来实时的处理。
+    - 而 **fiter** 则可以使用 **ffmpeg** 、 **GPUImage**  、 **CoreImage** 来处理。（暂时先不处理，只提供思路）
+    - 最后就设置好参数，利用**writer** 来处理。
+
+### 总体分析
+
+> 因为代码比较多，就不贴出来了，需要的可以在[这里]()下载
+
+- 根据上面的分析，对于视频录制部分大致先分成三部分，一部分是读(DWVideoRecoder)、一部分是写(DWVideoWriter)、一部分是预览(DWPreviewView).如下图：
+
+![](media/14724655429610/14725431177585.jpg)
+
+#### DWPreviewView
+- 主要是一个预览层，同时还需要处理 用户 与 Session 之间的交互
+
+#### DWVideoRecoder
+- Session 的配置与控制
+- Device 的控制与配置
+
+#### DWVideoWriter 
+- 设置videoSetting 和 audioSetting 的参数，将每一帧通过帧压缩与滤镜过滤之后，写入文件中
+- 视频具体的参数设置
+- VideoOutputSettings
+
+| Key |  |
+| --- | --- |
+| AVVideoCodecKey | 编码格式，一般选h264,硬件编码 |
+| AVVideoScalingModeKey | 填充模式，AVVideoScalingModeResizeAspectFill拉伸填充 |
+| AVVideoWidthKey | 视频宽度，以手机水平，home 在右边的方向 |
+| AVVideoHeightKey | 视频高度，以手机水平，home 在右边的方向 |
+| AVVideoCompressionPropertiesKey | 压缩参数 |
+
+- AVVideoCompressionPropertiesKey
+
+| Key |  |
+| --- | --- |
+| AVVideoAverageBitRateKey | 视频尺寸*比率 比率10.1相当于AVCaptureSessionPresetHigh数值越大越精细 |
+| AVVideoMaxKeyFrameIntervalKey | 关键帧最大间隔，1为每个都是关键帧，数值越大压缩率越高  |
+| AVVideoProfileLevelKey | 默认选择 AVVideoProfileLevelH264BaselineAutoLevel |
+    
+- 对于压缩 只需要控制比率就可以了
+
+---
+
 ##后记
 - iOS 开发真的是越来越简单了。最开始搜怎么实现的时候直接出现了好几个 SDK，大概就是直接导入照着文档写两下就能用的那种。可能自己觉得这样太 low 所以决定自己尝试一下去实现，觉得有很多收获，视频开发算是入门了吧，写下这篇总结希望能给大家一点帮助，也给自己一个技术沉淀。
+
+---
+
 ##番外篇
 
 <a name="AVFoundation"/> 
@@ -240,3 +298,20 @@ self.captureSession = ({
 ![](http://7xlv6p.com1.z0.glb.clouddn.com/2016-08-29-14724755899118.jpg)
 - 选中真机，再右边选中你要导出沙盒的项目，然后点击最下面的设置按钮，然后Download Container.
 ![](http://7xlv6p.com1.z0.glb.clouddn.com/2016-08-29-14724757596494.jpg)
+
+<a name="SessionPreset"/> 
+
+### 可选预设
+```objc
+NSString *const  AVCaptureSessionPresetPhoto;
+NSString *const  AVCaptureSessionPresetHigh;
+NSString *const  AVCaptureSessionPresetMedium;
+NSString *const  AVCaptureSessionPresetLow;
+NSString *const  AVCaptureSessionPreset352x288;
+NSString *const  AVCaptureSessionPreset640x480;
+NSString *const  AVCaptureSessionPreset1280x720;
+NSString *const  AVCaptureSessionPreset1920x1080;
+NSString *const  AVCaptureSessionPresetiFrame960x540;
+NSString *const  AVCaptureSessionPresetiFrame1280x720;
+NSString *const  AVCaptureSessionPresetInputPriority;
+```
